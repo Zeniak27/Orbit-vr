@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORBIT VR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="logo">ORBIT <span>VR</span></div>
+    <div id="clock">00:00</div>
+  </header>
+
+  <main id="workspace">
+    <section id="floatingScreen">
+      <div id="placeholder">
+        <div class="orbit-symbol">◉</div>
+        <h2>ORBIT VR</h2>
+        <p>Carregue um vídeo para começar</p>
+      </div>
+
+      <div class="video-area">
+        <div class="eye-pane left-eye">
+          <video id="videoPlayer" playsinline></video>
+        </div>
+        <div class="eye-pane right-eye">
+          <video id="rightEyeVideo" playsinline></video>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="showControlsButton" class="floating-control">☰</button>
+
+  <section class="control-panel" id="controlPanel">
+    <div class="panel-heading">
+      <h3>ORBIT CONTROL</h3>
+      <button id="hideControlsButton">OCULTAR</button>
+    </div>
+
+    <div class="control-group">
+      <label for="videoUpload">Carregar vídeo</label>
+      <input type="file" id="videoUpload" accept="video/*">
+    </div>
+
+    <div class="button-group">
+      <button id="playButton">PLAY / PAUSE</button>
+      <button id="closeButton">FECHAR TELA</button>
+    </div>
+
+    <div class="control-group">
+      <label for="sizeSlider">Tamanho da tela</label>
+      <input type="range" id="sizeSlider" min="50" max="150" value="100">
+    </div>
+
+    <div class="control-group">
+      <label for="eyeShiftSlider">
+        Alinhamento: <span id="eyeShiftValue">30 px</span>
+      </label>
+      <input type="range" id="eyeShiftSlider" min="0" max="100" value="30">
+      <button id="resetEyeSlider">RESTAURAR 30 PX</button>
+    </div>
+
+    <div class="control-group">
+      <label for="brightnessSlider">
+        Brilho: <span id="brightnessValue">100%</span>
+      </label>
+      <input type="range" id="brightnessSlider" min="0" max="200" value="100">
+      <button id="resetBrightness">RESTAURAR 100%</button>
+    </div>
+
+    <div class="button-group vr-controls">
+      <button id="vrButton">ENTER VR</button>
+      <button id="exitVrButton">EXIT VR</button>
+    </div>
+
+    <div class="control-group">
+      <button id="immersiveButton">ATIVAR MODO IMERSIVO</button>
+    </div>
+
+    <div class="control-group tracking-panel">
+      <h3>HEAD TRACKING</h3>
+      <p id="trackingStatus">RASTREAMENTO DESATIVADO</p>
+
+      <button id="trackingButton">ATIVAR RASTREAMENTO</button>
+
+      <div class="tracking-data">
+        <p>Horizontal: <span id="yawValue">0°</span></p>
+        <p>Vertical: <span id="pitchValue">0°</span></p>
+        <p>Inclinação: <span id="rollValue">0°</span></p>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

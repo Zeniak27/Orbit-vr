@@ -338,6 +338,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const horizontalDifference =
       angleDifference(yaw, referenceYaw);
+    
+    console.log("ORBIT YAW:", {
+  atual: yaw,
+  referencia: referenceYaw,
+  diferenca: horizontalDifference
+});
 
     const verticalDifference =
       angleDifference(pitch, referencePitch);

@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let receivedMotion = false;
   let trackingTimeout = null;
 
-  // NOVO: REFERÊNCIA DA CABEÇA
+  // REFERÊNCIA DA CABEÇA
 
   let referenceYaw = null;
   let referencePitch = null;
@@ -246,7 +246,12 @@ document.addEventListener("DOMContentLoaded", function () {
   exitVrButton.addEventListener("click", function () {
     disableImmersive();
     document.body.classList.remove("vr-mode");
-    resetHeadPosition();
+
+    if (trackingActive) {
+      stopTracking();
+    } else {
+      resetHeadPosition();
+    }
   });
 
 
@@ -299,7 +304,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
 
-  // NOVO: COMPENSAÇÃO DA ROTAÇÃO DA CABEÇA
+  // HEAD TRACKING
 
   function angleDifference(current, reference) {
     return ((current - reference + 540) % 360) - 180;
@@ -314,14 +319,17 @@ document.addEventListener("DOMContentLoaded", function () {
     currentX = 0;
     currentY = 0;
 
-    floatingScreen.style.translate = "0px 0px";
+    floatingScreen.style.left = "0px";
+    floatingScreen.style.top = "0px";
   }
+
+
+  // MOVIMENTAÇÃO DA TELA VIRTUAL
 
   function updateVirtualScreen(yaw, pitch) {
 
     if (!document.body.classList.contains("vr-mode")) return;
 
-    // A primeira leitura define a direção inicial.
     if (referenceYaw === null || referencePitch === null) {
       referenceYaw = yaw;
       referencePitch = pitch;
@@ -334,15 +342,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const verticalDifference =
       angleDifference(pitch, referencePitch);
 
-    // Conversão de graus para deslocamento em pixels.
     const horizontalScale = window.innerWidth / 70;
     const verticalScale = window.innerHeight / 70;
 
-    
     targetX = -horizontalDifference * horizontalScale;
-targetY = verticalDifference * verticalScale;
+    targetY = verticalDifference * verticalScale;
 
-    // Limita o deslocamento para evitar valores exagerados.
     targetX = Math.max(
       -window.innerWidth * 1.2,
       Math.min(window.innerWidth * 1.2, targetX)
@@ -354,24 +359,31 @@ targetY = verticalDifference * verticalScale;
     );
   }
 
-  
 
-function animateVirtualScreen() {
+  // ANIMAÇÃO DA TELA
 
-  if (trackingActive && document.body.classList.contains("vr-mode")) {
+  function animateVirtualScreen() {
 
-    currentX += (targetX - currentX) * 0.18;
-    currentY += (targetY - currentY) * 0.18;
+    if (
+      trackingActive &&
+      document.body.classList.contains("vr-mode")
+    ) {
 
-    floatingScreen.style.left = currentX.toFixed(1) + "px";
-    floatingScreen.style.top = currentY.toFixed(1) + "px";
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
+
+      floatingScreen.style.left = currentX.toFixed(1) + "px";
+      floatingScreen.style.top = currentY.toFixed(1) + "px";
+    }
+
+    requestAnimationFrame(animateVirtualScreen);
   }
 
+  // INICIA A ANIMAÇÃO CONTINUAMENTE
   requestAnimationFrame(animateVirtualScreen);
-}
 
 
-  // HEAD TRACKING: LEITURA DOS SENSORES
+  // LEITURA DA ORIENTAÇÃO
 
   function updateOrientation(event) {
     if (!trackingActive) return;
@@ -380,27 +392,22 @@ function animateVirtualScreen() {
     const pitch = event.beta;
     const roll = event.gamma;
 
-    if (yaw === null && pitch === null && roll === null) return;
+    if (yaw === null || pitch === null) return;
 
     receivedOrientation = true;
 
-    yawValue.textContent =
-      yaw !== null ? Math.round(yaw) + "°" : "--";
-
-    pitchValue.textContent =
-      pitch !== null ? Math.round(pitch) + "°" : "--";
-
+    yawValue.textContent = Math.round(yaw) + "°";
+    pitchValue.textContent = Math.round(pitch) + "°";
     rollValue.textContent =
       roll !== null ? Math.round(roll) + "°" : "--";
 
     trackingStatus.textContent = "ORIENTAÇÃO ATIVA";
 
-    // Atualiza a posição virtual da tela.
-    if (yaw !== null && pitch !== null) {
-      updateVirtualScreen(yaw, pitch);
-    }
+    updateVirtualScreen(yaw, pitch);
   }
 
+
+  // LEITURA DO MOVIMENTO
 
   function updateMotion(event) {
     if (!trackingActive) return;
@@ -425,14 +432,12 @@ function animateVirtualScreen() {
   }
 
 
+  // DESATIVAR RASTREAMENTO
+
   function stopTracking() {
-    window.removeEventListener(
-      "deviceorientation",
-      updateOrientation
-    );
 
     window.removeEventListener(
-      "deviceorientationabsolute",
+      "deviceorientation",
       updateOrientation
     );
 
@@ -451,6 +456,8 @@ function animateVirtualScreen() {
     trackingStatus.textContent = "RASTREAMENTO DESATIVADO";
   }
 
+
+  // ATIVAR RASTREAMENTO
 
   async function startTracking() {
 
@@ -490,7 +497,8 @@ function animateVirtualScreen() {
           await DeviceMotionEvent.requestPermission();
 
         if (permission !== "granted") {
-          trackingStatus.textContent = "PERMISSÃO DE MOVIMENTO NEGADA";
+          trackingStatus.textContent =
+            "PERMISSÃO DE MOVIMENTO NEGADA";
           return;
         }
       }

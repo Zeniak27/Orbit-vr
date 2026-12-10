@@ -338,7 +338,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const horizontalScale = window.innerWidth / 70;
     const verticalScale = window.innerHeight / 70;
 
-    targetX = -horizontalDifference * horizontalScale;
+    targetX = -horizontalDifference * horizontalScale * 0.5;
     targetY = verticalDifference * verticalScale;
 
     // Limita o deslocamento para evitar valores exagerados.
@@ -353,23 +353,21 @@ document.addEventListener("DOMContentLoaded", function () {
     );
   }
 
-  function animateVirtualScreen() {
+  
 
-    if (trackingActive && document.body.classList.contains("vr-mode")) {
+function animateVirtualScreen() {
 
-      // Suaviza o movimento para reduzir tremores.
-      currentX += (targetX - currentX) * 0.18;
-      currentY += (targetY - currentY) * 0.18;
+  if (trackingActive && document.body.classList.contains("vr-mode")) {
 
-      floatingScreen.style.translate =
-        currentX.toFixed(1) + "px " +
-        currentY.toFixed(1) + "px";
-    }
+    currentX += (targetX - currentX) * 0.18;
+    currentY += (targetY - currentY) * 0.18;
 
-    requestAnimationFrame(animateVirtualScreen);
+    floatingScreen.style.left = currentX.toFixed(1) + "px";
+    floatingScreen.style.top = currentY.toFixed(1) + "px";
   }
 
-  animateVirtualScreen();
+  requestAnimationFrame(animateVirtualScreen);
+}
 
 
   // HEAD TRACKING: LEITURA DOS SENSORES
@@ -511,11 +509,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
       window.addEventListener(
         "deviceorientation",
-        updateOrientation
-      );
-
-      window.addEventListener(
-        "deviceorientationabsolute",
         updateOrientation
       );
 

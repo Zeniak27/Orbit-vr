@@ -394,9 +394,12 @@ document.addEventListener("DOMContentLoaded", function () {
   function updateOrientation(event) {
     if (!trackingActive) return;
 
-    const yaw = event.alpha;
-    const pitch = event.beta;
-    const roll = event.gamma;
+    const screenAngle = screen.orientation?.angle ?? window.orientation ?? 0;
+const isLandscape = Math.abs(screenAngle) === 90;
+
+const yaw = isLandscape ? event.beta : event.gamma;
+const pitch = isLandscape ? event.gamma : event.beta;
+const roll = event.alpha;
 
     if (yaw === null || pitch === null) return;
 

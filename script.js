@@ -401,6 +401,13 @@ const radians = angle * Math.PI / 180;
 
 const beta = event.beta ?? 0;
 const gamma = event.gamma ?? 0;
+    
+    console.log("ORBIT SENSORES:", {
+  beta: event.beta,
+  gamma: event.gamma,
+  alpha: event.alpha,
+  tela: screen.orientation?.angle
+});
 
 const yaw =
   gamma * Math.cos(radians) +
@@ -600,4 +607,6 @@ const roll = event.alpha;
   }
 
   updateClock();
-  setInterval(updateClock
+  setInterval(updateClock, 1000);
+
+});

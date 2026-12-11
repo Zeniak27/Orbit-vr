@@ -600,6 +600,4 @@ const roll = event.alpha;
   }
 
   updateClock();
-  setInterval(updateClock, 1000);
-
-});
+  setInterval(updateClock

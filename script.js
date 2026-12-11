@@ -1,6 +1,8 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
+  console.log("ORBIT: JAVASCRIPT INICIADO");
+  
   // ELEMENTOS
 
   const video = document.getElementById("videoPlayer");

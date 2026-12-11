@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const horizontalScale = window.innerWidth / 70;
     const verticalScale = window.innerHeight / 70;
 
-    targetX = -horizontalDifference * horizontalScale;
+    targetX = horizontalDifference * horizontalScale;
     targetY = verticalDifference * verticalScale;
 
     targetX = Math.max(

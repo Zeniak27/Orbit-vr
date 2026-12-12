@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", function () {
 
   console.log("ORBIT: JAVASCRIPT INICIADO");
-  
+
   // ELEMENTOS
 
   const video = document.getElementById("videoPlayer");
@@ -59,6 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let receivedOrientation = false;
   let receivedMotion = false;
   let trackingTimeout = null;
+
 
   // REFERÊNCIA DA CABEÇA
 
@@ -306,105 +307,15 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
 
-  
-  // HEAD TRACKING COM ORIENTAÇÃO 3D
+  // HEAD TRACKING
 
-  let referenceQuaternion = null;
-
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
-
-  const DEG_TO_RAD = Math.PI / 180;
-
-  function multiplyQuaternion(a, b) {
-    return {
-      x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
-      y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
-      z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
-      w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z
-    };
-  }
-
-  function inverseQuaternion(q) {
-    return {
-      x: -q.x,
-      y: -q.y,
-      z: -q.z,
-      w: q.w
-    };
-  }
-
-  function quaternionFromDevice(alpha, beta, gamma, screenAngle) {
-    const x = beta * DEG_TO_RAD;
-    const y = alpha * DEG_TO_RAD;
-    const z = -gamma * DEG_TO_RAD;
-
-    const c1 = Math.cos(x / 2);
-    const c2 = Math.cos(y / 2);
-    const c3 = Math.cos(z / 2);
-
-    const s1 = Math.sin(x / 2);
-    const s2 = Math.sin(y / 2);
-    const s3 = Math.sin(z / 2);
-
-    let q = {
-      x: s1 * c2 * c3 + c1 * s2 * s3,
-      y: c1 * s2 * c3 - s1 * c2 * s3,
-      z: c1 * c2 * s3 - s1 * s2 * c3,
-      w: c1 * c2 * c3 + s1 * s2 * s3
-    };
-
-    const screenRadians = -screenAngle * DEG_TO_RAD;
-
-    const screenRotation = {
-      x: 0,
-      y: 0,
-      z: Math.sin(screenRadians / 2),
-      w: Math.cos(screenRadians / 2)
-    };
-
-    q = multiplyQuaternion(q, screenRotation);
-
-    const cameraCorrection = {
-      x: Math.sin(-Math.PI / 4),
-      y: 0,
-      z: 0,
-      w: Math.cos(-Math.PI / 4)
-    };
-
-    q = multiplyQuaternion(q, cameraCorrection);
-
-    return q;
-  }
-
-  function quaternionToAngles(q) {
-    const sinPitch = 2 * (q.w * q.x - q.y * q.z);
-
-    const pitch = Math.asin(
-      Math.max(-1, Math.min(1, sinPitch))
-    );
-
-    const yaw = Math.atan2(
-      2 * (q.w * q.y + q.x * q.z),
-      1 - 2 * (q.x * q.x + q.y * q.y)
-    );
-
-    const roll = Math.atan2(
-      2 * (q.w * q.z + q.x * q.y),
-      1 - 2 * (q.x * q.x + q.z * q.z)
-    );
-
-    return {
-      yaw: yaw / DEG_TO_RAD,
-      pitch: pitch / DEG_TO_RAD,
-      roll: roll / DEG_TO_RAD
-    };
+  function angleDifference(current, reference) {
+    return ((current - reference + 540) % 360) - 180;
   }
 
   function resetHeadPosition() {
-    referenceQuaternion = null;
+    referenceYaw = null;
+    referencePitch = null;
 
     targetX = 0;
     targetY = 0;
@@ -419,13 +330,32 @@ document.addEventListener("DOMContentLoaded", function () {
   // MOVIMENTAÇÃO DA TELA VIRTUAL
 
   function updateVirtualScreen(yaw, pitch) {
+
     if (!document.body.classList.contains("vr-mode")) return;
+
+    if (referenceYaw === null || referencePitch === null) {
+      referenceYaw = yaw;
+      referencePitch = pitch;
+      return;
+    }
+
+    const horizontalDifference =
+      angleDifference(yaw, referenceYaw);
+
+    console.log("ORBIT YAW:", {
+      atual: yaw,
+      referencia: referenceYaw,
+      diferenca: horizontalDifference
+    });
+
+    const verticalDifference =
+      angleDifference(pitch, referencePitch);
 
     const horizontalScale = window.innerWidth / 70;
     const verticalScale = window.innerHeight / 70;
 
-    targetX = -yaw * horizontalScale;
-    targetY = pitch * verticalScale;
+    targetX = horizontalDifference * horizontalScale;
+    targetY = verticalDifference * verticalScale;
 
     targetX = Math.max(
       -window.innerWidth * 1.2,
@@ -442,12 +372,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // ANIMAÇÃO DA TELA
 
   function animateVirtualScreen() {
+
     if (
       trackingActive &&
       document.body.classList.contains("vr-mode")
     ) {
-      currentX += (targetX - currentX) * 0.12;
-      currentY += (targetY - currentY) * 0.12;
+
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
 
       floatingScreen.style.left = currentX.toFixed(1) + "px";
       floatingScreen.style.top = currentY.toFixed(1) + "px";
@@ -464,57 +396,44 @@ document.addEventListener("DOMContentLoaded", function () {
   function updateOrientation(event) {
     if (!trackingActive) return;
 
-    if (
-      event.alpha === null ||
-      event.beta === null ||
-      event.gamma === null
-    ) return;
-
     const screenAngle =
-      screen.orientation?.angle ??
-      window.orientation ??
-      0;
+      screen.orientation?.angle ?? window.orientation ?? 0;
 
-    const currentQuaternion = quaternionFromDevice(
-      event.alpha,
-      event.beta,
-      event.gamma,
-      screenAngle
-    );
+    const angle = ((screenAngle % 360) + 360) % 360;
+    const radians = angle * Math.PI / 180;
 
-    if (referenceQuaternion === null) {
-      referenceQuaternion = currentQuaternion;
+    const beta = event.beta ?? 0;
+    const gamma = event.gamma ?? 0;
 
-      receivedOrientation = true;
-      trackingStatus.textContent = "ORIENTAÇÃO ATIVA";
+    console.log("ORBIT SENSORES:", {
+      beta: event.beta,
+      gamma: event.gamma,
+      alpha: event.alpha,
+      tela: screen.orientation?.angle
+    });
 
-      return;
-    }
+    const yaw =
+      gamma * Math.cos(radians) +
+      beta * Math.sin(radians);
 
-    const relativeQuaternion = multiplyQuaternion(
-      inverseQuaternion(referenceQuaternion),
-      currentQuaternion
-    );
+    const pitch =
+      -gamma * Math.sin(radians) +
+      beta * Math.cos(radians);
 
-    const angles = quaternionToAngles(relativeQuaternion);
+    const roll = event.alpha;
+
+    if (yaw === null || pitch === null) return;
 
     receivedOrientation = true;
 
-    yawValue.textContent =
-      Math.round(angles.yaw) + "°";
-
-    pitchValue.textContent =
-      Math.round(angles.pitch) + "°";
-
+    yawValue.textContent = Math.round(yaw) + "°";
+    pitchValue.textContent = Math.round(pitch) + "°";
     rollValue.textContent =
-      Math.round(angles.roll) + "°";
+      roll !== null ? Math.round(roll) + "°" : "--";
 
     trackingStatus.textContent = "ORIENTAÇÃO ATIVA";
 
-    updateVirtualScreen(
-      angles.yaw,
-      angles.pitch
-    );
+    updateVirtualScreen(yaw, pitch);
   }
 
 
@@ -546,6 +465,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // DESATIVAR RASTREAMENTO
 
   function stopTracking() {
+
     window.removeEventListener(
       "deviceorientation",
       updateOrientation
@@ -570,6 +490,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // ATIVAR RASTREAMENTO
 
   async function startTracking() {
+
     if (!window.isSecureContext) {
       trackingStatus.textContent = "HTTPS NECESSÁRIO";
       return;
@@ -584,6 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     try {
+
       if (
         typeof DeviceOrientationEvent !== "undefined" &&
         typeof DeviceOrientationEvent.requestPermission === "function"
@@ -635,6 +557,7 @@ document.addEventListener("DOMContentLoaded", function () {
       );
 
       trackingTimeout = setTimeout(function () {
+
         if (!trackingActive) return;
 
         if (receivedOrientation) {
@@ -657,6 +580,7 @@ document.addEventListener("DOMContentLoaded", function () {
             visibility: document.visibilityState
           });
         }
+
       }, 5000);
 
     } catch (error) {
@@ -673,7 +597,6 @@ document.addEventListener("DOMContentLoaded", function () {
       startTracking();
     }
   });
-
 
 
   // RELÓGIO

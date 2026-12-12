@@ -393,48 +393,43 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // LEITURA DA ORIENTAÇÃO
 
-  function updateOrientation(event) {
-    if (!trackingActive) return;
 
-    const screenAngle =
-      screen.orientation?.angle ?? window.orientation ?? 0;
+function updateOrientation(event) {
+  if (!trackingActive) return;
 
-    const angle = ((screenAngle % 360) + 360) % 360;
-    const radians = angle * Math.PI / 180;
+  const alpha = event.alpha;
+  const beta = event.beta;
+  const gamma = event.gamma;
 
-    const beta = event.beta ?? 0;
-    const gamma = event.gamma ?? 0;
+  if (
+    alpha === null || alpha === undefined ||
+    beta === null || beta === undefined ||
+    gamma === null || gamma === undefined
+  ) return;
 
-    console.log("ORBIT SENSORES:", {
-      beta: event.beta,
-      gamma: event.gamma,
-      alpha: event.alpha,
-      tela: screen.orientation?.angle
-    });
+  console.log("ORBIT SENSORES:", {
+    alpha: alpha,
+    beta: beta,
+    gamma: gamma,
+    tela: screen.orientation?.angle
+  });
 
-    const yaw =
-      gamma * Math.cos(radians) +
-      beta * Math.sin(radians);
+  // Orientação absoluta do aparelho
+  const yaw = alpha;
+  const pitch = beta;
+  const roll = gamma;
 
-    const pitch =
-      -gamma * Math.sin(radians) +
-      beta * Math.cos(radians);
+  receivedOrientation = true;
 
-    const roll = event.alpha;
+  yawValue.textContent = Math.round(yaw) + "°";
+  pitchValue.textContent = Math.round(pitch) + "°";
+  rollValue.textContent = Math.round(roll) + "°";
 
-    if (yaw === null || pitch === null) return;
+  trackingStatus.textContent = "ORIENTAÇÃO ATIVA";
 
-    receivedOrientation = true;
+  updateVirtualScreen(yaw, pitch);
+}
 
-    yawValue.textContent = Math.round(yaw) + "°";
-    pitchValue.textContent = Math.round(pitch) + "°";
-    rollValue.textContent =
-      roll !== null ? Math.round(roll) + "°" : "--";
-
-    trackingStatus.textContent = "ORIENTAÇÃO ATIVA";
-
-    updateVirtualScreen(yaw, pitch);
-  }
 
 
   // LEITURA DO MOVIMENTO
